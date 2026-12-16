@@ -319,36 +319,78 @@ html, body {
   color: #dc2626;
 }
 
-/* 캐릭터 영역 */
+/* 캐릭터 사진 영역 */
 .mascot {
-  background: linear-gradient(180deg, #f8faff 0%, #eef3ff 100%);
+  background: #f8faff;
   border: 1px solid #e2e9f8;
   border-radius: 18px;
   padding: 16px 14px;
   text-align: center;
 }
 
-.character-stage {
+.status-badge-wrap {
+  margin-bottom: 10px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.badge-sad {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-neutral {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.badge-good {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge-great {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-legend {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.photo-frame {
   width: 100%;
   max-width: 310px;
   height: 310px;
   margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 }
 
-.character-stage svg {
+.photo-frame img {
   width: 100%;
   height: 100%;
-  overflow: visible;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.25s ease;
 }
 
 .label {
   font-size: 16.5px;
   font-weight: 800;
   color: #263a65;
-  padding-top: 8px;
+  padding-top: 12px;
 }
 
 .note {
@@ -381,6 +423,44 @@ html, body {
   background: #3977f6;
   border-radius: 999px;
   transition: width 0.3s ease;
+}
+
+/* 설정 탭 5단계 이미지 미리보기 그리드 */
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.preview-card {
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  background: #fafbfd;
+}
+
+.preview-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.preview-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #17213a;
+  margin-bottom: 4px;
+}
+
+.preview-desc {
+  font-size: 11.5px;
+  color: #6b7891;
+  line-height: 1.4;
 }
 
 /* 한 달 달력 UI */
@@ -579,13 +659,6 @@ html, body {
   margin: 0 0 10px;
 }
 
-.rule-list {
-  margin: 0 0 14px;
-  padding-left: 20px;
-  line-height: 1.8;
-  font-size: 14.5px;
-}
-
 .footer-caption {
   margin-top: 24px;
   font-size: 12.5px;
@@ -593,6 +666,12 @@ html, body {
 }
 
 /* 반응형 */
+@media (max-width: 1100px) {
+  .preview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 960px) {
   .app-layout {
     flex-direction: column;
