@@ -35,7 +35,7 @@
         <!-- 히어로 배너 -->
         <section class="hero">
           <h2>오늘도 나만의 속도로 성장해요.</h2>
-          <span>공부 시간을 기록하고 목표 달성에 따라 캐릭터 표정도 바꿔보세요.</span>
+          <span>공부 시간을 기록하고 목표 달성에 따라 캐릭터 체형과 표정을 진화시켜 보세요.</span>
         </section>
 
         <!-- 페이지 1: 홈 -->
@@ -78,8 +78,8 @@
                     </select>
                   </div>
                   <div class="form-group">
-                    <label for="record-hours">공부 시간</label>
-                    <input type="number" id="record-hours" class="input-control" min="0.1" max="24.0" step="0.5" value="1.0" required />
+                    <label for="record-hours">공부 시간 (시간)</label>
+                    <input type="number" id="record-hours" class="input-control" min="0.01" max="24.0" step="any" value="1.0" placeholder="예: 1.5, 2.3, 0.25" required />
                   </div>
                 </div>
                 <div class="form-group">
@@ -98,22 +98,15 @@
               <div id="records-table-wrapper"></div>
             </div>
 
-            <!-- 우측: 오늘의 캐릭터 -->
+            <!-- 우측: 오늘의 캐릭터 (동적 체형 & 표정 SVG 캐릭터) -->
             <div class="card">
               <h3>오늘의 캐릭터</h3>
               <div class="mascot">
-                <div class="photo">
-                  <img src="assets/mascot.webp" alt="캐릭터" />
-                  <svg viewBox="0 0 554 554" class="overlay">
-                    <g id="mascot-brows" fill="none" stroke="#342522" stroke-width="9" stroke-linecap="round">
-                      <path d="M165 190 Q195 184 226 190 M328 190 Q359 184 389 190" />
-                    </g>
-                    <path d="M151 322 Q277 414 403 322" fill="none" stroke="#d6b58f" stroke-width="17" stroke-linecap="round" />
-                    <path id="mascot-mouth" d="M160 326 Q277 340 394 326" fill="none" stroke="#a94f55" stroke-width="8" stroke-linecap="round" />
-                  </svg>
+                <div class="character-stage" id="character-stage">
+                  <!-- JavaScript에서 달성 상태/연속 일수에 따라 체형과 표정 SVG를 실시간 렌더링 -->
                 </div>
-                <div class="label" id="mascot-label">오늘도 다시 도전해요</div>
-                <div class="note">공부 기록에 따라 눈썹과 입꼬리가 함께 바뀝니다.</div>
+                <div class="label" id="mascot-label">보통 체형 · 도전 시작</div>
+                <div class="note" id="mascot-note">목표 달성 여부에 따라 체형과 표정이 실시간으로 바뀝니다.</div>
               </div>
 
               <div class="progress-wrapper">
@@ -125,11 +118,37 @@
             </div>
           </section>
 
-          <!-- 하단: 최근 7일 공부 시간 -->
+          <!-- 하단: 최근 한 달 공부 시간 달력 -->
           <section class="card mt-20">
-            <h3>최근 7일 공부 시간</h3>
-            <div class="chart-container bar-chart-box">
-              <canvas id="weeklyChart"></canvas>
+            <div class="calendar-header">
+              <div>
+                <h3 id="calendar-title" style="margin-bottom: 4px;">🗓️ 한 달 공부 시간 달력</h3>
+                <span class="caption">날짜별 공부 시간과 목표 달성 여부를 한눈에 확인하고 클릭해 기록을 볼 수 있어요.</span>
+              </div>
+              <div class="calendar-nav">
+                <button type="button" id="cal-prev-btn" class="btn btn-sm">◀ 이전 달</button>
+                <button type="button" id="cal-today-btn" class="btn btn-sm">이번 달</button>
+                <button type="button" id="cal-next-btn" class="btn btn-sm">다음 달 ▶</button>
+              </div>
+            </div>
+
+            <div class="calendar-legend">
+              <span><i class="dot dot-goal"></i> 목표 달성</span>
+              <span><i class="dot dot-partial"></i> 공부 기록 있음</span>
+              <span><i class="dot dot-empty"></i> 기록 없음</span>
+            </div>
+
+            <div class="calendar-grid-wrapper">
+              <div class="calendar-weekdays">
+                <div class="sun">일</div>
+                <div>월</div>
+                <div>화</div>
+                <div>수</div>
+                <div>목</div>
+                <div>금</div>
+                <div class="sat">토</div>
+              </div>
+              <div id="monthly-calendar-grid" class="calendar-days"></div>
             </div>
           </section>
         </div>
@@ -163,22 +182,21 @@
           <section class="card">
             <h3>⚙️ 설정</h3>
             <div class="form-group goal-input-box">
-              <label for="setting-goal">하루 목표 공부 시간</label>
-              <input type="number" id="setting-goal" class="input-control" min="0.5" max="24.0" step="0.5" value="5.0" />
+              <label for="setting-goal">하루 목표 공부 시간 (시간)</label>
+              <input type="number" id="setting-goal" class="input-control" min="0.1" max="24.0" step="any" value="5.0" />
             </div>
             <button id="save-goal-btn" class="btn btn-primary">목표 저장</button>
             <div id="goal-toast" class="alert alert-success hidden">목표 시간을 저장했어요.</div>
 
             <hr class="divider my-20" />
-            <p class="bold-title">캐릭터 표정 변화 규칙</p>
+            <p class="bold-title">캐릭터 체형 및 표정 변화 규칙</p>
             <ul class="rule-list">
-              <li>미달 1~2일: 눈썹과 입꼬리가 조금씩 내려갑니다.</li>
-              <li>3일 연속 미달: 눈썹과 입꼬리가 모두 뚜렷하게 내려갑니다.</li>
-              <li>달성 1~2일: 표정이 중립으로 회복됩니다.</li>
-              <li>3일 이상 연속 달성: 미소가 점점 커집니다.</li>
-              <li>7일 연속 달성: 가장 활짝 웃는 표정이 됩니다.</li>
+              <li><strong>목표 미달 (오늘/연속 미달):</strong> 공부 시간이 목표에 못 미치면 점점 통통해지며 지치고 시무룩한 표정으로 바뀝니다. (3일 이상 연속 미달 시 통통하고 초췌한 모습)</li>
+              <li><strong>목표 달성 (1~2일):</strong> 오늘 목표 공부 시간을 채우면 균형 잡힌 보통 체형과 밝은 미소로 회복됩니다.</li>
+              <li><strong>3~6일 연속 달성:</strong> 탄탄한 체형과 훈훈하고 자신감 넘치는 표정으로 성장합니다.</li>
+              <li><strong>7일 이상 연속 달성:</strong> 선명한 복근과 넓은 어깨의 근육질 체형, 그리고 환하게 웃는 잘생긴 모습으로 최종 진화합니다.</li>
             </ul>
-            <p class="caption">오늘을 포함해 최근 날짜부터 연속 달성/미달성 일수를 자동 계산합니다.</p>
+            <p class="caption">공부 시간을 입력하거나 목표 시간을 수정하면 즉시 캐릭터의 체형과 표정에 반영됩니다.</p>
           </section>
         </div>
 
