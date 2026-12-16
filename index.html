@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">▥ StudyFlow</div>
+        <p class="brand-sub">나의 공부 기록과 성장</p>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-page="home">홈</button>
+          <button class="nav-btn" data-page="stats">통계</button>
+          <button class="nav-btn" data-page="settings">설정</button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <hr class="divider" />
+        <p class="caption">매일 조금씩 쌓이는 공부 습관 ✨</p>
+      </div>
+    </aside>
+
+    <!-- 메인 영역 -->
+    <main class="main-content">
+      <div class="container">
+        <!-- 히어로 배너 -->
+        <section class="hero">
+          <h2>오늘도 나만의 속도로 성장해요.</h2>
+          <span>공부 시간을 기록하고 목표 달성에 따라 캐릭터 표정도 바꿔보세요.</span>
+        </section>
+
+        <!-- 페이지 1: 홈 -->
+        <div id="page-home" class="page-view active">
+          <section class="metrics-grid">
+            <div class="card">
+              <div class="metric-label">오늘 공부 시간</div>
+              <div class="metric-value" id="metric-today">0.0시간</div>
+              <div class="metric-label" id="metric-today-sub">목표 5시간 · 0% 달성</div>
+            </div>
+            <div class="card">
+              <div class="metric-label">하루 목표 시간</div>
+              <div class="metric-value" id="metric-goal">5시간</div>
+              <div class="metric-label">설정에서 변경 가능</div>
+            </div>
+            <div class="card">
+              <div class="metric-label">2028학년도 수능</div>
+              <div class="metric-value" id="metric-dday">D-0</div>
+              <div class="metric-label">원본 파일의 시험일 기준</div>
+            </div>
+          </section>
+
+          <section class="home-split">
+            <!-- 좌측: 공부 기록 -->
+            <div class="card">
+              <h3>📅 공부 기록</h3>
+              <div class="form-group">
+                <label for="record-date">기록 날짜</label>
+                <input type="date" id="record-date" class="input-control" />
+              </div>
+
+              <form id="record-form" class="record-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="record-subject">과목</label>
+                    <select id="record-subject" class="input-control">
+                      <option value="국어">국어</option>
+                      <option value="영어">영어</option>
+                      <option value="수학">수학</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="record-hours">공부 시간</label>
+                    <input type="number" id="record-hours" class="input-control" min="0.1" max="24.0" step="0.5" value="1.0" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="record-desc">공부한 내용</label>
+                  <input type="text" id="record-desc" class="input-control" placeholder="예: 수학 함수 문제 풀이" />
+                </div>
+                <button type="submit" class="btn btn-primary full-width">공부 기록 추가</button>
+              </form>
+
+              <div id="save-toast" class="alert alert-success hidden">공부 기록을 저장했어요.</div>
+
+              <div class="records-summary">
+                <strong id="chosen-date-total">2026-12-16 합계: 0.0시간</strong>
+              </div>
+
+              <div id="records-table-wrapper"></div>
+            </div>
+
+            <!-- 우측: 오늘의 캐릭터 -->
+            <div class="card">
+              <h3>오늘의 캐릭터</h3>
+              <div class="mascot">
+                <div class="photo">
+                  <img src="assets/mascot.webp" alt="캐릭터" />
+                  <svg viewBox="0 0 554 554" class="overlay">
+                    <g id="mascot-brows" fill="none" stroke="#342522" stroke-width="9" stroke-linecap="round">
+                      <path d="M165 190 Q195 184 226 190 M328 190 Q359 184 389 190" />
+                    </g>
+                    <path d="M151 322 Q277 414 403 322" fill="none" stroke="#d6b58f" stroke-width="17" stroke-linecap="round" />
+                    <path id="mascot-mouth" d="M160 326 Q277 340 394 326" fill="none" stroke="#a94f55" stroke-width="8" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div class="label" id="mascot-label">오늘도 다시 도전해요</div>
+                <div class="note">공부 기록에 따라 눈썹과 입꼬리가 함께 바뀝니다.</div>
+              </div>
+
+              <div class="progress-wrapper">
+                <div class="progress-text" id="progress-text">오늘 목표 달성률 0%</div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 하단: 최근 7일 공부 시간 -->
+          <section class="card mt-20">
+            <h3>최근 7일 공부 시간</h3>
+            <div class="chart-container bar-chart-box">
+              <canvas id="weeklyChart"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- 페이지 2: 통계 -->
+        <div id="page-stats" class="page-view">
+          <section class="card">
+            <h3>📊 학습 통계</h3>
+            <div class="stats-controls">
+              <div class="radio-group">
+                <span class="control-label">기간</span>
+                <div class="radio-options">
+                  <label><input type="radio" name="stat-period" value="하루" checked /> 하루</label>
+                  <label><input type="radio" name="stat-period" value="주간" /> 주간</label>
+                  <label><input type="radio" name="stat-period" value="월간" /> 월간</label>
+                  <label><input type="radio" name="stat-period" value="전체" /> 전체</label>
+                </div>
+              </div>
+              <div class="form-group date-picker-small">
+                <label for="stat-date">기준 날짜</label>
+                <input type="date" id="stat-date" class="input-control" />
+              </div>
+            </div>
+
+            <div id="stats-content"></div>
+          </section>
+        </div>
+
+        <!-- 페이지 3: 설정 -->
+        <div id="page-settings" class="page-view">
+          <section class="card">
+            <h3>⚙️ 설정</h3>
+            <div class="form-group goal-input-box">
+              <label for="setting-goal">하루 목표 공부 시간</label>
+              <input type="number" id="setting-goal" class="input-control" min="0.5" max="24.0" step="0.5" value="5.0" />
+            </div>
+            <button id="save-goal-btn" class="btn btn-primary">목표 저장</button>
+            <div id="goal-toast" class="alert alert-success hidden">목표 시간을 저장했어요.</div>
+
+            <hr class="divider my-20" />
+            <p class="bold-title">캐릭터 표정 변화 규칙</p>
+            <ul class="rule-list">
+              <li>미달 1~2일: 눈썹과 입꼬리가 조금씩 내려갑니다.</li>
+              <li>3일 연속 미달: 눈썹과 입꼬리가 모두 뚜렷하게 내려갑니다.</li>
+              <li>달성 1~2일: 표정이 중립으로 회복됩니다.</li>
+              <li>3일 이상 연속 달성: 미소가 점점 커집니다.</li>
+              <li>7일 연속 달성: 가장 활짝 웃는 표정이 됩니다.</li>
+            </ul>
+            <p class="caption">오늘을 포함해 최근 날짜부터 연속 달성/미달성 일수를 자동 계산합니다.</p>
+          </section>
+        </div>
+
+        <!-- 푸터 -->
+        <footer class="footer-caption">
+          StudyFlow · 공부 기록은 브라우저(localStorage)에 자동 저장됩니다.
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
